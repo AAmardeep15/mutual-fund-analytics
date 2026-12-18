@@ -44,3 +44,41 @@ for file in csv_files:
     
 
 
+# ---------- Fund master exploration ----------
+print("\n" + "#" * 60)
+print("FUND MASTER EXPLORATION")
+print("#" * 60)
+
+fund_master = pd.read_csv(RAW_DIR / "01_fund_master.csv")
+
+print("Fund houses  :", sorted(fund_master["fund_house"].unique()))
+print("Categories   :", sorted(fund_master["category"].unique()))
+print("Sub-categories:", sorted(fund_master["sub_category"].unique()))
+print("Risk grades  :", sorted(fund_master["risk_category"].unique()))
+print("AMFI codes   :", fund_master["amfi_code"].nunique(), "unique of", len(fund_master))
+
+
+
+# ---------- AMFI code validation ----------
+print("\n" + "#" * 60)
+print("AMFI CODE VALIDATION")
+print("#" * 60)
+
+nav_history = pd.read_csv(RAW_DIR / "02_nav_history.csv")
+print("nav_history columns:", list(nav_history.columns))
+
+master_codes = set(fund_master["amfi_code"].astype(str))
+nav_codes = set(nav_history["amfi_code"].astype(str))
+
+missing_in_nav = master_codes - nav_codes
+extra_in_nav = nav_codes - master_codes
+
+print("Codes in fund_master        :", len(master_codes))
+print("Codes in nav_history        :", len(nav_codes))
+print("In master but NOT in NAV    :", len(missing_in_nav), sorted(missing_in_nav))
+print("In NAV but NOT in master    :", len(extra_in_nav), sorted(extra_in_nav))
+
+task_codes = ["125497", "119551", "120503", "118632", "119092", "120841"]
+print("\nTask codes present in nav_history:")
+for code in task_codes:
+    print(" ", code, "->", code in nav_codes)
